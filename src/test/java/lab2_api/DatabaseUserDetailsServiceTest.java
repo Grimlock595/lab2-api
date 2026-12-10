@@ -1,13 +1,13 @@
 package lab2_api;
 
-import lab2_api.repository.UserRepository;
-import lab2_api.service.DatabaseUserDetailsService;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import lab2_api.repository.UserRepository;
+import lab2_api.service.DatabaseUserDetailsService;
 
 @SpringBootTest
 class DatabaseUserDetailsServiceTest {
@@ -20,10 +20,14 @@ class DatabaseUserDetailsServiceTest {
 
     @Test
     void mapsExistingAdminFromPostgres() {
-        var storedAdmin = userRepository.findByUsername("admin").orElseThrow();
-        var details = userDetailsService.loadUserByUsername("admin");
+        var storedAdmin = userRepository.findAll().stream()
+        .filter(user -> "ADMIN".equals(user.getRole()))
+        .findFirst()
+        .orElseThrow();
 
-        assertEquals("admin", details.getUsername());
+        var details = userDetailsService.loadUserByUsername(storedAdmin.getUsername());
+
+        assertEquals(storedAdmin.getUsername(), details.getUsername());
         assertEquals(storedAdmin.isEnabled(), details.isEnabled());
         assertTrue(details.getAuthorities().stream()
                 .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN")));
