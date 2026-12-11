@@ -1,20 +1,23 @@
 package lab2_api.entity;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 import java.util.List;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import static org.mockito.ArgumentMatchers.any;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import lab2_api.dto.AlbumDto;
 
@@ -28,17 +31,27 @@ class AlbumServiceTest {
     private AlbumService albumService;
 
     @Test
-    void getAllAlbumsReturnsAlbums() {
+    void getAllAlbumsReturnsPagedAlbums() {
         Album album = createAlbum(1, "Test Album", 1);
+        Pageable pageable = PageRequest.of(0, 10);
 
-        when(albumRepository.findAll()).thenReturn(List.of(album));
+        Page<Album> albumPage = new PageImpl<>(
+                List.of(album),
+                pageable,
+                1
+        );
 
-        List<AlbumDto> result = albumService.getAllAlbums();
+        when(albumRepository.findAll(pageable)).thenReturn(albumPage);
 
-        assertEquals(1, result.size());
-        assertEquals(1, result.get(0).albumId());
-        assertEquals("Test Album", result.get(0).title());
-        assertEquals(1, result.get(0).artistId());
+        Page<AlbumDto> result = albumService.getAllAlbums(pageable);
+
+        assertEquals(1, result.getTotalElements());
+        assertEquals(1, result.getContent().size());
+        assertEquals(1, result.getContent().get(0).albumId());
+        assertEquals("Test Album", result.getContent().get(0).title());
+        assertEquals(1, result.getContent().get(0).artistId());
+
+        verify(albumRepository).findAll(pageable);
     }
 
     @Test

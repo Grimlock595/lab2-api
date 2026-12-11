@@ -1,8 +1,8 @@
 
 package lab2_api.controller;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -48,8 +48,8 @@ public class AlbumController {
         @ApiResponse(responseCode = "403", description = "Access denied")
     })
     @GetMapping
-    public List<AlbumDto> getAllAlbums() {
-        return albumService.getAllAlbums();
+    public Page<AlbumDto> getAllAlbums(Pageable pageable) {
+        return albumService.getAllAlbums(pageable);
     }
 
     /**
