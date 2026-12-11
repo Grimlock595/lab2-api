@@ -20,6 +20,11 @@ public class AlbumService {
                 .map(this::toDto);
     }
 
+    public Page<AlbumDto> searchAlbums(String title, Pageable pageable) {
+        return albumRepository.searchByTitle(title.trim(), pageable)
+                .map(this::toDto);
+    }
+
     public AlbumDto getAlbumById(Integer id) {
         return albumRepository.findById(id)
                 .map(this::toDto)
