@@ -1,7 +1,7 @@
 package lab2_api.entity;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import lab2_api.dto.AlbumDto;
@@ -15,11 +15,9 @@ public class AlbumService {
         this.albumRepository = albumRepository;
     }
 
-    public List<AlbumDto> getAllAlbums() {
-        return albumRepository.findAll()
-                .stream()
-                .map(this::toDto)
-                .toList();
+    public Page<AlbumDto> getAllAlbums(Pageable pageable) {
+        return albumRepository.findAll(pageable)
+                .map(this::toDto);
     }
 
     public AlbumDto getAlbumById(Integer id) {
@@ -32,9 +30,7 @@ public class AlbumService {
         Album album = new Album();
         album.setTitle(albumDto.title());
         album.setArtistId(albumDto.artistId());
-
         Album savedAlbum = albumRepository.save(album);
-
         return toDto(savedAlbum);
     }
 
@@ -43,9 +39,7 @@ public class AlbumService {
                 .map(album -> {
                     album.setTitle(albumDto.title());
                     album.setArtistId(albumDto.artistId());
-
                     Album updatedAlbum = albumRepository.save(album);
-
                     return toDto(updatedAlbum);
                 })
                 .orElse(null);
