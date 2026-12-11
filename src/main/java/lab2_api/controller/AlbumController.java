@@ -48,7 +48,15 @@ public class AlbumController {
         @ApiResponse(responseCode = "403", description = "Access denied")
     })
     @GetMapping
-    public Page<AlbumDto> getAllAlbums(Pageable pageable) {
+    public Page<AlbumDto> getAllAlbums(
+            @org.springframework.web.bind.annotation.RequestParam(required = false)
+            String title,
+            Pageable pageable) {
+
+        if (title != null && !title.isBlank()) {
+            return albumService.searchAlbums(title, pageable);
+        }
+
         return albumService.getAllAlbums(pageable);
     }
 

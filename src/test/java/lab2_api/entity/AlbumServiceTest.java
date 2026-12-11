@@ -54,6 +54,31 @@ class AlbumServiceTest {
         verify(albumRepository).findAll(pageable);
     }
 
+
+    @Test
+    void searchAlbumsReturnsFilteredPagedAlbums() {
+        Album album = createAlbum(1, "Test Album", 1);
+        Pageable pageable = PageRequest.of(0, 10);
+
+        Page<Album> albumPage = new PageImpl<>(
+                List.of(album),
+                pageable,
+                1
+        );
+
+        when(albumRepository.searchByTitle("Test", pageable))
+                .thenReturn(albumPage);
+
+        Page<AlbumDto> result = albumService.searchAlbums("Test", pageable);
+
+        assertEquals(1, result.getTotalElements());
+        assertEquals(1, result.getContent().size());
+        assertEquals("Test Album", result.getContent().get(0).title());
+
+        verify(albumRepository).searchByTitle("Test", pageable);
+    }
+
+
     @Test
     void getAlbumByIdReturnsAlbum() {
         Album album = createAlbum(1, "Test Album", 1);
