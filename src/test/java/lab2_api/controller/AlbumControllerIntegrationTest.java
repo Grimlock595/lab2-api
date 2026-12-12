@@ -215,4 +215,50 @@ class AlbumControllerIntegrationTest {
                         .with(csrf()))
                 .andExpect(status().isForbidden());
     }
+
+        @Test
+        void shouldReturnPaginatedAlbums() throws Exception {
+            mockMvc.perform(get("/api/albums")
+                            .param("page", "0")
+                            .param("size", "5"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.content.length()").value(5))
+                    .andExpect(jsonPath("$.totalElements").value(347))
+                    .andExpect(jsonPath("$.totalPages").value(70));
+        }
+
+        @Test
+        void shouldFilterAlbumsByTitle() throws Exception {
+            mockMvc.perform(get("/api/albums")
+                            .param("title", "rock")
+                            .param("page", "0")
+                            .param("size", "5"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.totalElements").value(7))
+                    .andExpect(jsonPath("$.content[0].title").exists());
+        }
+
+        @Test
+        void shouldFilterAlbumSummariesByArtistName() throws Exception {
+            mockMvc.perform(get("/api/albums/summaries")
+                            .param("artistName", "AC/DC")
+                            .param("page", "0")
+                            .param("size", "5"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.totalElements").value(2))
+                    .andExpect(jsonPath("$.content[0].artistName").value("AC/DC"));
+        }
+
+        @Test
+        void shouldReturnTrackCountsInAlbumSummaries() throws Exception {
+            mockMvc.perform(get("/api/albums/summaries")
+                            .param("page", "0")
+                            .param("size", "5"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.content[0].trackCount").value(10))
+                    .andExpect(jsonPath("$.content[1].trackCount").value(1))
+                    .andExpect(jsonPath("$.content[2].trackCount").value(3))
+                    .andExpect(jsonPath("$.content[3].trackCount").value(8))
+                    .andExpect(jsonPath("$.content[4].trackCount").value(15));
+        }
 }

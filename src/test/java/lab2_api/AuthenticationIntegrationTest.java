@@ -107,13 +107,14 @@ class AuthenticationIntegrationTest {
                 .andExpect(status().isOk());
     }
 
-    // OpenAPI documentation must be public.
-    @Test
-    void openApiDocumentationIsPublic() throws Exception {
+        // OpenAPI documentation must be public.
+        // OpenAPI documentation requires authentication.
+        @Test
+        void openApiDocumentationRequiresAuthentication() throws Exception {
 
         mockMvc.perform(get("/v3/api-docs"))
-                .andExpect(status().isOk());
-    }
+                .andExpect(status().is3xxRedirection());
+        }
 
     // A valid database user can authenticate.
     @Test
