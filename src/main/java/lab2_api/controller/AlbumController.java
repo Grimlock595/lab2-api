@@ -62,7 +62,16 @@ public class AlbumController {
     }
 
     @GetMapping("/summaries")
-    public Page<AlbumQueryRecord> getAlbumSummaries(Pageable pageable) {
+    public Page<AlbumQueryRecord> getAlbumSummaries(
+            @org.springframework.web.bind.annotation.RequestParam(required = false)
+            String artistName,
+            Pageable pageable) {
+
+        if (artistName != null && !artistName.isBlank()) {
+            return albumService.searchAlbumSummariesByArtistName(
+                    artistName, pageable);
+        }
+
         return albumService.getAlbumSummaries(pageable);
     }
 

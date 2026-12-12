@@ -55,6 +55,12 @@ public class AlbumService {
         return albumRepository.findAlbumSummaries(pageable);
     }
 
+    public Page<AlbumQueryRecord> searchAlbumSummariesByArtistName(
+            String artistName, Pageable pageable) {
+        return albumRepository.searchAlbumSummariesByArtistName(
+                artistName.trim(), pageable);
+    }
+
     public boolean deleteAlbum(Integer id) {
         if (!albumRepository.existsById(id)) {
             return false;

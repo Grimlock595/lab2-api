@@ -17,6 +17,7 @@ public interface AlbumRepository extends JpaRepository<Album, Integer> {
             WHERE LOWER(a.title) LIKE LOWER(CONCAT('%', :title, '%'))
             """)
     Page<Album> searchByTitle(@Param("title") String title, Pageable pageable);
+
     @Query("""
             SELECT new lab2_api.dto.AlbumQueryRecord(
                 a.albumId,
@@ -27,4 +28,18 @@ public interface AlbumRepository extends JpaRepository<Album, Integer> {
             JOIN Artist ar ON a.artistId = ar.artistId
             """)
     Page<AlbumQueryRecord> findAlbumSummaries(Pageable pageable);
+
+    @Query("""
+            SELECT new lab2_api.dto.AlbumQueryRecord(
+                a.albumId,
+                a.title,
+                ar.name
+            )
+            FROM Album a
+            JOIN Artist ar ON a.artistId = ar.artistId
+            WHERE LOWER(ar.name) LIKE LOWER(CONCAT('%', :artistName, '%'))
+            """)
+    Page<AlbumQueryRecord> searchAlbumSummariesByArtistName(
+            @Param("artistName") String artistName,
+            Pageable pageable);
 }
