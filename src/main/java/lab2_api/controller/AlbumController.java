@@ -18,6 +18,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lab2_api.dto.AlbumDto;
+import lab2_api.dto.AlbumQueryRecord;
 import lab2_api.entity.AlbumService;
 
 @RestController
@@ -58,6 +59,11 @@ public class AlbumController {
         }
 
         return albumService.getAllAlbums(pageable);
+    }
+
+    @GetMapping("/summaries")
+    public Page<AlbumQueryRecord> getAlbumSummaries(Pageable pageable) {
+        return albumService.getAlbumSummaries(pageable);
     }
 
     /**
