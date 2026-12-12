@@ -1,4 +1,3 @@
-
 package lab2_api.entity;
 
 import org.springframework.data.domain.Page;
@@ -18,27 +17,48 @@ public interface AlbumRepository extends JpaRepository<Album, Integer> {
             """)
     Page<Album> searchByTitle(@Param("title") String title, Pageable pageable);
 
-    @Query("""
-            SELECT new lab2_api.dto.AlbumQueryRecord(
-                a.albumId,
-                a.title,
-                ar.name
-            )
-            FROM Album a
-            JOIN Artist ar ON a.artistId = ar.artistId
-            """)
+    @Query(
+            value = """
+                    SELECT new lab2_api.dto.AlbumQueryRecord(
+                        a.albumId,
+                        a.title,
+                        ar.name,
+                        COUNT(t)
+                    )
+                    FROM Album a
+                    JOIN Artist ar ON a.artistId = ar.artistId
+                    LEFT JOIN Track t ON t.albumId = a.albumId
+                    GROUP BY a.albumId, a.title, ar.name
+                    """,
+            countQuery = """
+                    SELECT COUNT(a)
+                    FROM Album a
+                    JOIN Artist ar ON a.artistId = ar.artistId
+                    """
+    )
     Page<AlbumQueryRecord> findAlbumSummaries(Pageable pageable);
 
-    @Query("""
-            SELECT new lab2_api.dto.AlbumQueryRecord(
-                a.albumId,
-                a.title,
-                ar.name
-            )
-            FROM Album a
-            JOIN Artist ar ON a.artistId = ar.artistId
-            WHERE LOWER(ar.name) LIKE LOWER(CONCAT('%', :artistName, '%'))
-            """)
+    @Query(
+            value = """
+                    SELECT new lab2_api.dto.AlbumQueryRecord(
+                        a.albumId,
+                        a.title,
+                        ar.name,
+                        COUNT(t)
+                    )
+                    FROM Album a
+                    JOIN Artist ar ON a.artistId = ar.artistId
+                    LEFT JOIN Track t ON t.albumId = a.albumId
+                    WHERE LOWER(ar.name) LIKE LOWER(CONCAT('%', :artistName, '%'))
+                    GROUP BY a.albumId, a.title, ar.name
+                    """,
+            countQuery = """
+                    SELECT COUNT(a)
+                    FROM Album a
+                    JOIN Artist ar ON a.artistId = ar.artistId
+                    WHERE LOWER(ar.name) LIKE LOWER(CONCAT('%', :artistName, '%'))
+                    """
+    )
     Page<AlbumQueryRecord> searchAlbumSummariesByArtistName(
             @Param("artistName") String artistName,
             Pageable pageable);
