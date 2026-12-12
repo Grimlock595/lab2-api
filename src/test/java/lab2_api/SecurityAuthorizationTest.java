@@ -97,4 +97,23 @@ class SecurityAuthorizationTest {
                         .param("role", "USER"))
                 .andExpect(status().isForbidden());
     }
+
+        @Test
+        void unauthenticatedUserCannotAccessSwaggerUi() throws Exception {
+            mockMvc.perform(get("/swagger-ui/index.html"))
+                    .andExpect(status().is3xxRedirection());
+        }
+
+        @Test
+        void unauthenticatedUserCannotAccessOpenApiDocs() throws Exception {
+            mockMvc.perform(get("/v3/api-docs"))
+                    .andExpect(status().is3xxRedirection());
+        }
+
+        @Test
+        @WithMockUser(username = "testuser", roles = "USER")
+        void regularUserCanAccessOpenApiDocs() throws Exception {
+            mockMvc.perform(get("/v3/api-docs"))
+                    .andExpect(status().isOk());
+        }
 }
