@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import lab2_api.dto.AlbumDto;
+import lab2_api.dto.AlbumQueryRecord;
 
 @Service
 public class AlbumService {
@@ -48,6 +49,10 @@ public class AlbumService {
                     return toDto(updatedAlbum);
                 })
                 .orElse(null);
+    }
+
+    public Page<AlbumQueryRecord> getAlbumSummaries(Pageable pageable) {
+        return albumRepository.findAlbumSummaries(pageable);
     }
 
     public boolean deleteAlbum(Integer id) {

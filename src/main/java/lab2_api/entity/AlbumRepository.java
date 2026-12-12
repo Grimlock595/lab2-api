@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import lab2_api.dto.AlbumQueryRecord;
+
 public interface AlbumRepository extends JpaRepository<Album, Integer> {
 
     @Query("""
@@ -15,4 +17,14 @@ public interface AlbumRepository extends JpaRepository<Album, Integer> {
             WHERE LOWER(a.title) LIKE LOWER(CONCAT('%', :title, '%'))
             """)
     Page<Album> searchByTitle(@Param("title") String title, Pageable pageable);
+    @Query("""
+            SELECT new lab2_api.dto.AlbumQueryRecord(
+                a.albumId,
+                a.title,
+                ar.name
+            )
+            FROM Album a
+            JOIN Artist ar ON a.artistId = ar.artistId
+            """)
+    Page<AlbumQueryRecord> findAlbumSummaries(Pageable pageable);
 }
